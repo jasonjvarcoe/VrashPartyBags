@@ -1,0 +1,20 @@
+# Pushing a tag like v0.8 builds the addon zip and uploads it to CurseForge.
+# Needs the repo secret CF_API_KEY (a CurseForge API token).
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so the changelog can list commits since the last tag
+
+      - uses: BigWigsMods/packager@v2

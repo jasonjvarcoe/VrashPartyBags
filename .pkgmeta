@@ -1,0 +1,7 @@
+# BigWigs packager config: builds the release zip from this repo.
+# Only the addon files ship; everything listed here stays out of the zip.
+package-as: VrashPartyBags
+
+ignore:
+  - README.md
+  - icon-preview.png
