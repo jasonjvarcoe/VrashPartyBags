@@ -5,3 +5,4 @@ package-as: VrashPartyBags
 ignore:
   - README.md
   - icon-preview.png
+  - curseforge-description.html
