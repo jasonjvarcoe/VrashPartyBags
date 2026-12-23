@@ -1,4 +1,4 @@
-# VrashPartyBags
+# VrashPartySlots
 
 A small window that shows every group member's free bag slots and gold, so you know who's about to fill up before the next loot drop.
 
@@ -23,9 +23,9 @@ Only regular bags are counted. Quivers, ammo pouches and other special bags are 
 ## Commands
 
 - `/vrash` – open settings
-- `/vrashbags` – show or hide the window
-- `/vrashbags print` – print the table to chat, with full names
-- `/vrashbags sniff` – debug tool: records which addon messages your client receives (`sniff report`, `sniff clear`)
+- `/vrashslots` – show or hide the window
+- `/vrashslots print` – print the table to chat, with full names
+- `/vrashslots sniff` – debug tool: records which addon messages your client receives (`sniff report`, `sniff clear`)
 
 ## Settings
 
@@ -43,7 +43,7 @@ Only regular bags are counted. Quivers, ammo pouches and other special bags are 
 ## Installation
 
 1. Extract the download into `Interface/AddOns/`.
-2. Check that the path is `Interface/AddOns/VrashPartyBags/VrashPartyBags.toc`, with no extra folder in between.
+2. Check that the path is `Interface/AddOns/VrashPartySlots/VrashPartySlots.toc`, with no extra folder in between.
 3. Log in, or `/reload` if you're already in game.
 
 ## Notes

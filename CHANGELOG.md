@@ -1,3 +1,10 @@
+## v0.9
+
+- Renamed from VrashPartyBags to **VrashPartySlots**. Delete the old `VrashPartyBags` folder from `Interface/AddOns` so you don't run both. Settings and weapon sets start fresh under the new name.
+- `/vrashbags` is now `/vrashslots`. The old command still works.
+- Players on the old version still show up in your table, and you in theirs.
+- New icon.
+
 ## v0.8
 
 - Weapon swap now uses two full sets (Main Hand + Off Hand), laid out as Set 1 – Swap – Set 2.

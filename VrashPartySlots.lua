@@ -1,4 +1,4 @@
--- VrashPartyBags: shows free bag slots and gold for each group member who also runs this addon.
+-- VrashPartySlots: shows free bag slots and gold for each group member who also runs this addon.
 
 local PREFIX = "PBSLOTS"
 local db
@@ -127,7 +127,7 @@ local function Truncate(s, max)
 end
 
 -- Returns the three table cells for one player: name (class colored), gold, free slots.
--- fullName = true skips the name length limit (used by /vrashbags print).
+-- fullName = true skips the name length limit (used by /vrashslots print).
 local function FormatCells(name, classFile, fullName)
     local shown = name:match("^%S+") or name   -- display first name only; full name stays the lookup key
     if not fullName then shown = Truncate(shown, Setting("nameMax")) end
@@ -156,7 +156,7 @@ end
 ---------------------------------------------------------------------
 -- Display
 ---------------------------------------------------------------------
-local frame = CreateFrame("Frame", "VrashPartyBagsFrame", UIParent, "BackdropTemplate")
+local frame = CreateFrame("Frame", "VrashPartySlotsFrame", UIParent, "BackdropTemplate")
 local MIN_WIDTH = 175
 frame:SetSize(MIN_WIDTH, 68)
 frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -210,7 +210,7 @@ end
 
 -- Version comes from the ## Version line in the .toc
 local GetMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
-local version = GetMeta and GetMeta("VrashPartyBags", "Version") or "?"
+local version = GetMeta and GetMeta("VrashPartySlots", "Version") or "?"
 -- Releases fill this from the git tag ("v0.8" -> "0.8"); a copy straight from the repo shows "dev"
 version = version:find("^@") and "dev" or version:gsub("^v", "")
 
@@ -272,7 +272,7 @@ local function AdjustZoom(delta)
     local current = tonumber(GetCVar("cameraDistanceMaxZoomFactor")) or 1.9
     local target = math.min(ZOOM_MAX, math.max(ZOOM_MIN, current + delta))
     SetCVar("cameraDistanceMaxZoomFactor", target)
-    print(string.format("VrashPartyBags: camera max zoom factor %.1f", tonumber(GetCVar("cameraDistanceMaxZoomFactor")) or target))
+    print(string.format("VrashPartySlots: camera max zoom factor %.1f", tonumber(GetCVar("cameraDistanceMaxZoomFactor")) or target))
 end
 
 local function MakeZoomButton(label, tip, delta, point, relativeTo, relPoint, x, y)
@@ -316,7 +316,7 @@ toolsToggle:SetOpen(false)
 -- Target-by-name row, bottom of the tools section.
 -- Targeting is a protected action, so the button is a secure button that runs "/tar <text>".
 -- Secure attributes can't change in combat, so the typed text applies once combat ends.
-local targetButton = CreateFrame("Button", "VrashPartyBagsTargetButton", tools,
+local targetButton = CreateFrame("Button", "VrashPartySlotsTargetButton", tools,
     "UIPanelButtonTemplate, SecureActionButtonTemplate")
 targetButton:SetSize(52, 20)
 targetButton:SetPoint("BOTTOMRIGHT", tools, "BOTTOMRIGHT", -6, 6)
@@ -342,7 +342,7 @@ end
 targetBox:SetScript("OnTextChanged", function() SyncMacro() end)
 targetBox:SetScript("OnEnterPressed", function(self)
     if not SyncMacro() then
-        print("VrashPartyBags: text changes apply after combat.")
+        print("VrashPartySlots: text changes apply after combat.")
     end
     self:ClearFocus()   -- then click Target
 end)
@@ -414,7 +414,7 @@ local function IsSetWorn(set)
     return true
 end
 
-local swapButton = CreateFrame("Button", "VrashPartyBagsSwapButton", tools,
+local swapButton = CreateFrame("Button", "VrashPartySlotsSwapButton", tools,
     "UIPanelButtonTemplate, SecureActionButtonTemplate")
 swapButton:SetSize(44, 20)
 swapButton:SetText("Swap")
@@ -493,7 +493,7 @@ end
 
 local function SetSlot(i, which, itemID)
     if InCombatLockdown() then
-        print("VrashPartyBags: can't change the weapon sets during combat - try again after. (The Swap button itself still works in combat.)")
+        print("VrashPartySlots: can't change the weapon sets during combat - try again after. (The Swap button itself still works in combat.)")
         return
     end
     local set = GetSets()[i]
@@ -511,13 +511,13 @@ local function DropOnSlot(i, which)
         -- Dropped a shield on Main Hand (or a two-hander on Off Hand): use the right slot instead
         local other = (which == "main") and "off" or "main"
         if not SLOT_ACCEPTS[other][loc] then
-            print("VrashPartyBags: that can't go in a weapon slot.")
+            print("VrashPartySlots: that can't go in a weapon slot.")
             return
         end
         which = other
     end
     if which == "off" and IsTwoHander(GetSets()[i].main) then
-        print("VrashPartyBags: Set " .. i .. " has a two-handed weapon, so it has no off hand.")
+        print("VrashPartySlots: Set " .. i .. " has a two-handed weapon, so it has no off hand.")
         return
     end
     ClearCursor()   -- puts the item back where it came from
@@ -696,7 +696,7 @@ end
 local function SetToolsOpen(open)
     if not db then return false end
     if InCombatLockdown() then
-        print("VrashPartyBags: the weapon swap & target section can't be opened or closed during combat.")
+        print("VrashPartySlots: the weapon swap & target section can't be opened or closed during combat.")
         return false
     end
     db.toolsOpen = open
@@ -711,7 +711,7 @@ end)
 local function SetGroupOpen(open)
     if not db then return false end
     if InCombatLockdown() then
-        print("VrashPartyBags: the group table can't be opened or closed during combat.")
+        print("VrashPartySlots: the group table can't be opened or closed during combat.")
         return false
     end
     db.groupOpen = open
@@ -766,7 +766,7 @@ local function PruneOthers()
 end
 
 ---------------------------------------------------------------------
--- Addon-message sniffer (/vrashbags sniff): records every addon message prefix we receive,
+-- Addon-message sniffer (/vrashslots sniff): records every addon message prefix we receive,
 -- with counts and a few sample messages, so we can see what other addons send.
 -- Note: the game only delivers messages for prefixes some installed addon has registered,
 -- so this shows traffic for addons *you* run, plus the extra prefixes listed below.
@@ -826,13 +826,13 @@ end
 local function SniffReport()
     local s = db.sniff
     if not s or s.count == 0 then
-        print("VrashPartyBags sniff: nothing recorded yet.")
+        print("VrashPartySlots sniff: nothing recorded yet.")
         return
     end
     local list = {}
     for prefix, p in pairs(s.prefixes) do list[#list + 1] = { prefix = prefix, p = p } end
     table.sort(list, function(a, b) return a.p.count > b.p.count end)
-    print(string.format("VrashPartyBags sniff: %d prefixes%s", #list, db.sniffing and " (still recording)" or ""))
+    print(string.format("VrashPartySlots sniff: %d prefixes%s", #list, db.sniffing and " (still recording)" or ""))
     for _, e in ipairs(list) do
         local p = e.p
         print(string.format("|cffffd100%s|r  x%d  [%s]  from: %s",
@@ -861,9 +861,9 @@ events:RegisterEvent("GET_ITEM_INFO_RECEIVED")   -- item names load late; refres
 events:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" then
         local addonName = ...
-        if addonName ~= "VrashPartyBags" then return end
-        VrashPartyBagsDB = VrashPartyBagsDB or {}
-        db = VrashPartyBagsDB
+        if addonName ~= "VrashPartySlots" then return end
+        VrashPartySlotsDB = VrashPartySlotsDB or {}
+        db = VrashPartySlotsDB
         if db.pos then
             frame:ClearAllPoints()
             frame:SetPoint(db.pos[1], UIParent, db.pos[2], db.pos[3], db.pos[4])
@@ -924,11 +924,12 @@ events:SetScript("OnEvent", function(_, event, ...)
 end)
 
 ---------------------------------------------------------------------
--- Slash command: /vrashbags (toggle), /vrashbags print,
--- /vrashbags sniff [report | clear]
+-- Slash command: /vrashslots (toggle), /vrashslots print,
+-- /vrashslots sniff [report | clear]
 ---------------------------------------------------------------------
-SLASH_VRASHPARTYBAGS1 = "/vrashbags"
-SlashCmdList["VRASHPARTYBAGS"] = function(arg)
+SLASH_VRASHPARTYSLOTS1 = "/vrashslots"
+SLASH_VRASHPARTYSLOTS2 = "/vrashbags"   -- old name, still works
+SlashCmdList["VRASHPARTYSLOTS"] = function(arg)
     if not db then return end
     arg = strtrim((arg or ""):lower())
     if arg == "sniff" then
@@ -936,17 +937,17 @@ SlashCmdList["VRASHPARTYBAGS"] = function(arg)
         if db.sniffing then
             db.sniff = db.sniff or { count = 0, prefixes = {} }
             SniffListen()
-            print("VrashPartyBags sniff: recording addon messages, including DBM, BigWigs, Details and RCLootCouncil (keeps going across /reload). "
-                .. "Type /vrashbags sniff again to stop, or /vrashbags sniff report to see results.")
+            print("VrashPartySlots sniff: recording addon messages, including DBM, BigWigs, Details and RCLootCouncil (keeps going across /reload). "
+                .. "Type /vrashslots sniff again to stop, or /vrashslots sniff report to see results.")
         else
-            print("VrashPartyBags sniff: stopped.")
+            print("VrashPartySlots sniff: stopped.")
             SniffReport()
         end
     elseif arg == "sniff report" then
         SniffReport()
     elseif arg == "sniff clear" then
         db.sniff = { count = 0, prefixes = {} }
-        print("VrashPartyBags sniff: cleared.")
+        print("VrashPartySlots sniff: cleared.")
     elseif arg == "print" then
         local names, classes = GetRosterNames()
         for _, name in ipairs(names) do
@@ -960,15 +961,15 @@ SlashCmdList["VRASHPARTYBAGS"] = function(arg)
     else
         db.shown = (db.shown == false)
         Refresh()
-        print("VrashPartyBags: " .. (db.shown and "shown" or "hidden"))
+        print("VrashPartySlots: " .. (db.shown and "shown" or "hidden"))
     end
 end
 
 ---------------------------------------------------------------------
 -- Settings window: /vrash  (Esc or the X closes it)
--- "/vrash <command>" also works as a shortcut for "/vrashbags <command>".
+-- "/vrash <command>" also works as a shortcut for "/vrashslots <command>".
 ---------------------------------------------------------------------
-local settings = CreateFrame("Frame", "VrashPartyBagsSettings", UIParent, "BackdropTemplate")
+local settings = CreateFrame("Frame", "VrashPartySlotsSettings", UIParent, "BackdropTemplate")
 settings:SetWidth(210)
 settings:SetPoint("CENTER")
 settings:SetBackdrop({
@@ -986,11 +987,11 @@ settings:RegisterForDrag("LeftButton")
 settings:SetScript("OnDragStart", settings.StartMoving)
 settings:SetScript("OnDragStop", settings.StopMovingOrSizing)
 settings:Hide()
-tinsert(UISpecialFrames, "VrashPartyBagsSettings")   -- lets Esc close it
+tinsert(UISpecialFrames, "VrashPartySlotsSettings")   -- lets Esc close it
 
 local sTitle = settings:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 sTitle:SetPoint("TOPLEFT", 10, -10)
-sTitle:SetText("VrashPartyBags")
+sTitle:SetText("VrashPartySlots")
 
 local sClose = CreateFrame("Button", nil, settings, "UIPanelCloseButton")
 sClose:SetPoint("TOPRIGHT", 2, 2)
@@ -1072,7 +1073,7 @@ AddStepper("Max name length", "nameMax", 3, 16)
 
 local sHint = settings:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 sHint:SetPoint("TOPLEFT", 12, nextY - 6)
-sHint:SetText("More: /vrashbags print, /vrashbags sniff")
+sHint:SetText("More: /vrashslots print, /vrashslots sniff")
 settings:SetHeight(-nextY + 26)
 
 settings:SetScript("OnShow", function()
@@ -1084,7 +1085,7 @@ SlashCmdList["VRASHSETTINGS"] = function(arg)
     if not db then return end
     arg = strtrim(arg or "")
     if arg ~= "" then
-        SlashCmdList["VRASHPARTYBAGS"](arg)
+        SlashCmdList["VRASHPARTYSLOTS"](arg)
         return
     end
     settings:SetShown(not settings:IsShown())

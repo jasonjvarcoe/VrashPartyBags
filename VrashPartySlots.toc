@@ -1,10 +1,10 @@
 ## Interface: 16001
-## Title: VrashPartyBags
+## Title: VrashPartySlots
 ## Notes: Shows free bag slots and gold for each party member (members must also run this addon). Includes weapon set swapping, a target-by-name box, and settings (/vrash).
 ## Author: Jason
 ## Version: @project-version@
-## IconTexture: Interface\AddOns\VrashPartyBags\icon
-## SavedVariables: VrashPartyBagsDB
+## IconTexture: Interface\AddOns\VrashPartySlots\icon
+## SavedVariables: VrashPartySlotsDB
 ## X-Curse-Project-ID: 1834190
 
-VrashPartyBags.lua
+VrashPartySlots.lua

@@ -1,6 +1,6 @@
 # BigWigs packager config: builds the release zip from this repo.
 # Only the addon files ship; everything listed here stays out of the zip.
-package-as: VrashPartyBags
+package-as: VrashPartySlots
 
 # Release notes shown on CurseForge for each file. Read from the repo, not shipped in the zip.
 manual-changelog:
