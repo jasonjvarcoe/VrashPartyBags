@@ -2,7 +2,13 @@
 # Only the addon files ship; everything listed here stays out of the zip.
 package-as: VrashPartyBags
 
+# Release notes shown on CurseForge for each file. Read from the repo, not shipped in the zip.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
   - README.md
+  - CHANGELOG.md
   - icon-preview.png
   - curseforge-description.html
