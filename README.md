@@ -49,7 +49,7 @@ Only regular bags are counted. Quivers, ammo pouches and other special bags are 
 ## Notes
 
 - Your gold is visible to everyone in your group running the addon. Turn off **Share my gold** in `/vrash` to send only your free slots. Others will see a "-" for your gold.
-- Typing in the target box, changing weapon sets, and opening or closing the swap & target section all wait until combat ends. The Target and Swap buttons themselves work in combat.
+- Typing in the target box, changing weapon sets, and opening or closing either section all wait until combat ends. The Target and Swap buttons themselves work in combat.
 - Swapping to a two-hander puts your shield or off hand in your bags, so keep a slot free.
 - Camera distance moves in steps of 0.3, from 1.0 to 2.6. Scroll out to use the new limit.
 - If the addon shows as out of date, enable **Load out of date AddOns** on the character select screen.
