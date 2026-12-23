@@ -769,12 +769,23 @@ end
 -- Addon-message sniffer (/vrashbags sniff): records every addon message prefix we receive,
 -- with counts and a few sample messages, so we can see what other addons send.
 -- Note: the game only delivers messages for prefixes some installed addon has registered,
--- so this shows traffic for addons *you* run, not every addon in the group.
+-- so this shows traffic for addons *you* run, plus the extra prefixes listed below.
 -- Saved in db.sniff, so it survives /reload and can be read from the SavedVariables file.
 ---------------------------------------------------------------------
 local SNIFF_MAX_PREFIXES = 200
 local SNIFF_MAX_SAMPLES = 3
 local SNIFF_SAMPLE_LEN = 200
+
+-- Other addons' prefixes to listen for while sniffing, so their traffic shows up even if
+-- you don't have them installed (the game only delivers prefixes someone registered).
+-- Looked up in their source: DBM sends on "D5", BigWigs on "BigWigs".
+local SNIFF_EXTRA_PREFIXES = { "D5", "BigWigs" }
+
+local function SniffListen()
+    for _, p in ipairs(SNIFF_EXTRA_PREFIXES) do
+        C_ChatInfo.RegisterAddonMessagePrefix(p)
+    end
+end
 
 local function SniffRecord(prefix, msg, channel, sender)
     db.sniff = db.sniff or { count = 0, prefixes = {} }
@@ -858,6 +869,7 @@ events:SetScript("OnEvent", function(_, event, ...)
 
     elseif event == "PLAYER_ENTERING_WORLD" then
         C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
+        if db and db.sniffing then SniffListen() end   -- recording carries across /reload
         QueueUpdate(GROUP_DELAY)
         -- Ask the group to re-send their counts (after a /reload nobody else would know to)
         C_Timer.After(GROUP_DELAY, function()
@@ -921,7 +933,8 @@ SlashCmdList["VRASHPARTYBAGS"] = function(arg)
         db.sniffing = not db.sniffing
         if db.sniffing then
             db.sniff = db.sniff or { count = 0, prefixes = {} }
-            print("VrashPartyBags sniff: recording addon messages (keeps going across /reload). "
+            SniffListen()
+            print("VrashPartyBags sniff: recording addon messages, including DBM and BigWigs (keeps going across /reload). "
                 .. "Type /vrashbags sniff again to stop, or /vrashbags sniff report to see results.")
         else
             print("VrashPartyBags sniff: stopped.")
