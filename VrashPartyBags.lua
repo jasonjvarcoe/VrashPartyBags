@@ -778,8 +778,10 @@ local SNIFF_SAMPLE_LEN = 200
 
 -- Other addons' prefixes to listen for while sniffing, so their traffic shows up even if
 -- you don't have them installed (the game only delivers prefixes someone registered).
--- Looked up in their source: DBM sends on "D5", BigWigs on "BigWigs".
-local SNIFF_EXTRA_PREFIXES = { "D5", "BigWigs" }
+-- Looked up in their source:
+--   DBM "D5", BigWigs "BigWigs", Details "DTLS",
+--   RCLootCouncil "RCLC" (main), "RCLCv" (version checks), "RCLCs" (sync)
+local SNIFF_EXTRA_PREFIXES = { "D5", "BigWigs", "DTLS", "RCLC", "RCLCv", "RCLCs" }
 
 local function SniffListen()
     for _, p in ipairs(SNIFF_EXTRA_PREFIXES) do
@@ -934,7 +936,7 @@ SlashCmdList["VRASHPARTYBAGS"] = function(arg)
         if db.sniffing then
             db.sniff = db.sniff or { count = 0, prefixes = {} }
             SniffListen()
-            print("VrashPartyBags sniff: recording addon messages, including DBM and BigWigs (keeps going across /reload). "
+            print("VrashPartyBags sniff: recording addon messages, including DBM, BigWigs, Details and RCLootCouncil (keeps going across /reload). "
                 .. "Type /vrashbags sniff again to stop, or /vrashbags sniff report to see results.")
         else
             print("VrashPartyBags sniff: stopped.")
